@@ -1,3 +1,41 @@
+# ===== S20P 私有定制（追加在 GENERAL.txt 之后，后写覆盖先写） =====
+
+# 关闭：Samba4 / ksmbd（不用，避免装完再卸）
+CONFIG_PACKAGE_luci-app-samba4=n
+CONFIG_PACKAGE_kmod-fs-ksmbd=n
+
+# 关闭：iOS 设备互联 usbmuxd / libimobiledevice
+CONFIG_PACKAGE_usbmuxd=n
+CONFIG_PACKAGE_libimobiledevice=n
+
+# 关闭：与 Nikki 冲突或不需要的插件
+CONFIG_PACKAGE_luci-app-homeproxy=n
+CONFIG_PACKAGE_luci-app-gecoosac=n
+CONFIG_PACKAGE_luci-app-natmapt=n
+
+# 开启：Nikki 透明代理（mihomo）
+CONFIG_PACKAGE_luci-app-nikki=y
+CONFIG_PACKAGE_luci-i18n-nikki-zh-cn=y
+
+# 开启：流量统计 NLBWMon + vnstat2
+CONFIG_PACKAGE_nlbwmon=y
+CONFIG_PACKAGE_luci-app-nlbwmon=y
+CONFIG_PACKAGE_luci-i18n-nlbwmon-zh-cn=y
+CONFIG_PACKAGE_vnstat2=y
+CONFIG_PACKAGE_vnstati2=y
+CONFIG_PACKAGE_luci-app-vnstat2=y
+CONFIG_PACKAGE_luci-i18n-vnstat2-zh-cn=y
+
+# 开启：WOL Ultra / Vantage 中文
+CONFIG_PACKAGE_luci-i18n-wolultra-zh-cn=y
+CONFIG_PACKAGE_luci-app-vantage=y
+CONFIG_PACKAGE_luci-i18n-vantage-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-vantage-theme-zh-cn=y
+
+# 开启：fullconenat 的 LuCI 页面
+CONFIG_PACKAGE_luci-app-fullconenat-sonic=y
+CONFIG_PACKAGE_luci-i18n-fullconenat-sonic-zh-cn=y
+
 # 开启：TTYd 网页终端
 CONFIG_PACKAGE_ttyd=y
 CONFIG_PACKAGE_luci-app-ttyd=y
