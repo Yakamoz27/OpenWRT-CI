@@ -27,3 +27,6 @@ if [ -n "$CLK_PATCH" ] && grep -q '0x0200, 2200' "$CLK_PATCH"; then
 		echo "PRIVATE: WARN failed to switch ARMPLL to 2000MHz"
 	fi
 fi
+
+# honk（eBPF 透明代理）：从 kenzok8/openwrt-honk 拉取包定义（honk + luci-app-honk，预编译核心归档）
+UPDATE_PACKAGE "honk" "kenzok8/openwrt-honk" "main" "pkg"
