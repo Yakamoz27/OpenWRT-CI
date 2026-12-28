@@ -16,15 +16,13 @@ if [ -f "$DNSMASQ_INIT" ] && grep -q 'DNSMASQ HIJACK' "$DNSMASQ_INIT" && ! grep 
 	echo "PRIVATE: dnsmasq init patched (OES bypass DNS hijack)"
 fi
 
-# CPU 频率：当前为 2200MHz 超频测试版。
-# 上游 984 补丁在 MT7986 开机时钟初始化时把 ARMPLL 拉到 2200MHz；此处暂不改动。
-# 测试结束后如需回到官方标称 2000MHz，恢复以下补丁段即可：
-# CLK_PATCH=$(ls ./target/linux/mediatek/patches-6.18/984-*.patch 2>/dev/null | head -1)
-# if [ -n "$CLK_PATCH" ] && grep -q '0x0200, 2200' "$CLK_PATCH"; then
-# 	sed -i 's/0x0200, 2200/0x0200, 2000/' "$CLK_PATCH"
-# 	if grep -q '0x0200, 2000' "$CLK_PATCH"; then
-# 		echo "PRIVATE: MT7986 ARMPLL fixed to 2000MHz (official)"
-# 	else
-# 		echo "PRIVATE: WARN failed to switch ARMPLL to 2000MHz"
-# 	fi
-# fi
+# CPU 频率：默认恢复官方标称 2000MHz（结束 2.2GHz 压测状态；如需超频到 2200MHz，注释掉本段即可）。
+CLK_PATCH=$(ls ./target/linux/mediatek/patches-6.18/984-*.patch 2>/dev/null | head -1)
+if [ -n "$CLK_PATCH" ] && grep -q '0x0200, 2200' "$CLK_PATCH"; then
+	sed -i 's/0x0200, 2200/0x0200, 2000/' "$CLK_PATCH"
+	if grep -q '0x0200, 2000' "$CLK_PATCH"; then
+		echo "PRIVATE: MT7986 ARMPLL fixed to 2000MHz (official)"
+	else
+		echo "PRIVATE: WARN failed to switch ARMPLL to 2000MHz"
+	fi
+fi
