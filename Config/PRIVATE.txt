@@ -9,6 +9,8 @@ CONFIG_PACKAGE_usbmuxd=n
 CONFIG_PACKAGE_libimobiledevice=n
 
 # 关闭：与 Nikki 冲突或不需要的插件
+# homeproxy：上游 viking 包已改名（luci-app-homeproxy → homeproxy），新旧符号一并关闭
+CONFIG_PACKAGE_homeproxy=n
 CONFIG_PACKAGE_luci-app-homeproxy=n
 CONFIG_PACKAGE_luci-app-gecoosac=n
 CONFIG_PACKAGE_luci-app-natmapt=n
