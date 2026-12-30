@@ -3,8 +3,8 @@ CONFIG_TARGET_mediatek=y
 CONFIG_TARGET_mediatek_filogic=y
 #设备列表
 CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_supergateway_s20p=y
-#WIFI驱动（no-wifi：设备默认 WIFI 驱动/固件去掉）
-CONFIG_TARGET_DEVICE_PACKAGES_mediatek_filogic_DEVICE_supergateway_s20p="-kmod-mt76 -kmod-mt76-connac -kmod-mt76-core -kmod-mt7915e -kmod-mt7915-firmware -kmod-mt7916-firmware -kmod-mt7986-firmware -mt7986-wo-firmware"
+#WIFI驱动（no-wifi：设备默认 WIFI 驱动/固件去掉；同时去掉 filogic 默认包里的 wpad-openssl/hostapd-common，无 WiFi 硬件不再启动 wpad）
+CONFIG_TARGET_DEVICE_PACKAGES_mediatek_filogic_DEVICE_supergateway_s20p="-kmod-mt76 -kmod-mt76-connac -kmod-mt76-core -kmod-mt7915e -kmod-mt7915-firmware -kmod-mt7916-firmware -kmod-mt7986-firmware -mt7986-wo-firmware -wpad-openssl"
 #内核调整
 CONFIG_PACKAGE_kmod-cryptodev=y
 CONFIG_PACKAGE_kmod-tls=y

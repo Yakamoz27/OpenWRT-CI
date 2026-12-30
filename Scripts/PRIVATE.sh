@@ -28,3 +28,29 @@ fi
 if [[ "${WRT_CONFIG^^}" == *HONK* ]]; then
 	UPDATE_PACKAGE "honk" "kenzok8/openwrt-honk" "main" "pkg"
 fi
+
+
+# S20P WIFI-NO 固件内置清理（首次启动 /etc/uci-defaults，刷机保留旧配置时也生效）：
+#   - 删除旧 /etc/config/wireless（无 WiFi 硬件，避免 netifd 报 PHY_NOT_FOUND）
+#   - 兜底停用/禁用 wpad 并删除其 rc.d 启动链接（正常已在 Config 中 -wpad-openssl 去掉）
+#   - 清理旧 Vantage 主题与引用 phy0/1-ap0 的 WLAN LED 配置（固件已改用 MaoFan）
+if [[ "${WRT_CONFIG^^}" == *WIFI-NO* ]]; then
+	mkdir -p ./package/base-files/files/etc/uci-defaults
+	cat > ./package/base-files/files/etc/uci-defaults/96-s20p-wifi-no-cleanup <<'EOF'
+#!/bin/sh
+rm -f /etc/config/wireless
+[ -x /etc/init.d/wpad ] && {
+	/etc/init.d/wpad stop >/dev/null 2>&1
+	/etc/init.d/wpad disable >/dev/null 2>&1
+}
+rm -f /etc/rc.d/S*wpad /etc/rc.d/K*wpad /etc/rc.d/S*hostapd /etc/rc.d/K*hostapd
+rm -f /etc/config/vantage /etc/config/vantage_theme
+uci -q delete luci.themes.Vantage && uci commit luci
+uci -q delete system.led_wlan5g
+uci -q delete system.led_wlan2g
+uci commit system
+exit 0
+EOF
+	chmod 755 ./package/base-files/files/etc/uci-defaults/96-s20p-wifi-no-cleanup
+	echo "PRIVATE: added WIFI-NO uci-defaults cleanup (wireless/wpad/vantage/WLAN LED)"
+fi
