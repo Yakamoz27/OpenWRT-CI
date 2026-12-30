@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# S20P Honk 版专属编译：仅 supergateway_s20p 一个设备（honk 替代 Nikki）
+# S20P Honk 版专属编译：仅 supergateway_s20p 一个设备（honk 替代 Nikki；no-wifi；主题 MaoFan）
 
 #CI项目
 name: S20P-HONK
@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        CONFIG: [S20P-HONK-WIFI-YES]
+        CONFIG: [S20P-HONK-WIFI-NO]
         SOURCE: [VIKINGYFY/immortalwrt]
         BRANCH: [owrt]
 
@@ -39,7 +39,7 @@ jobs:
       #编译配置
       WRT_CONFIG: ${{matrix.CONFIG}}
       #默认主题
-      WRT_THEME: vantage
+      WRT_THEME: maofan
       #默认主机名
       WRT_NAME: OWRT
       #默认WIFI名称

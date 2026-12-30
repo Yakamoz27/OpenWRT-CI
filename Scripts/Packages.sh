@@ -54,7 +54,10 @@ UPDATE_PACKAGE "footstrap" "VizzleTF/luci-theme-footstrap" "main"
 UPDATE_PACKAGE "kucat" "sirpdboy/luci-theme-kucat" "master"
 UPDATE_PACKAGE "kucat-config" "sirpdboy/luci-app-kucat-config" "master"
 UPDATE_PACKAGE "shadcn" "eamonxg/luci-theme-shadcn" "main"
-UPDATE_PACKAGE "vantage" "anothaDev/luci-theme-vantage" "main"
+# MaoFan 主题/仪表盘（huladabang/luci-theme-maofan，仓库 packages/ 下 5 个包）
+# UPDATE_PACKAGE 的 pkg 模式会拷贝全部 *maofan* 目录；maofan-screen 仅面向 GL.iNet GL-VB7200BE 屏幕的机器，S20P 不需要，删掉。
+UPDATE_PACKAGE "maofan" "huladabang/luci-theme-maofan" "main" "pkg"
+rm -rf ./package/maofan-screen
 
 UPDATE_PACKAGE "momo" "nikkinikki-org/OpenWrt-momo" "main"
 UPDATE_PACKAGE "nikki" "nikkinikki-org/OpenWrt-nikki" "main"
