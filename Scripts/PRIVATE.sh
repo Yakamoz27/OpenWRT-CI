@@ -23,3 +23,8 @@ fi
 # if [ -n "$CLK_PATCH" ] && grep -q '0x0200, 2200' "$CLK_PATCH"; then
 # 	sed -i 's/0x0200, 2200/0x0200, 2000/' "$CLK_PATCH"
 # fi
+
+# honk（eBPF 透明代理）：仅 S20P-HONK 版本拉取包定义（kenzok8/openwrt-honk，honk + luci-app-honk）
+if [[ "${WRT_CONFIG^^}" == *HONK* ]]; then
+	UPDATE_PACKAGE "honk" "kenzok8/openwrt-honk" "main" "pkg"
+fi

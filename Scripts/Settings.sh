@@ -31,10 +31,19 @@ echo "CONFIG_PACKAGE_luci-theme-$WRT_THEME=y" >> ./.config
 echo "CONFIG_PACKAGE_luci-app-$WRT_THEME=y" >> ./.config
 echo "CONFIG_PACKAGE_luci-app-$WRT_THEME-config=y" >> ./.config
 
-#引入私有扩展配置
+#引入私有扩展配置（Honk 版本过滤掉 Nikki 相关包，并追加 PRIVATE-HONK.txt）
 if [ -f "$GITHUB_WORKSPACE/Config/PRIVATE.txt" ]; then
 	echo "Applying private configurations from PRIVATE.txt..."
-	cat $GITHUB_WORKSPACE/Config/PRIVATE.txt >> ./.config
+	if [[ "${WRT_CONFIG^^}" == *HONK* ]]; then
+		echo "Honk build: dropping Nikki packages from PRIVATE.txt..."
+		grep -v -E '^CONFIG_PACKAGE_luci-(app|i18n)-nikki' "$GITHUB_WORKSPACE/Config/PRIVATE.txt" >> ./.config || true
+		if [ -f "$GITHUB_WORKSPACE/Config/PRIVATE-HONK.txt" ]; then
+			echo "Applying Honk configurations from PRIVATE-HONK.txt..."
+			cat "$GITHUB_WORKSPACE/Config/PRIVATE-HONK.txt" >> ./.config
+		fi
+	else
+		cat $GITHUB_WORKSPACE/Config/PRIVATE.txt >> ./.config
+	fi
 fi
 
 #手动调整的插件
