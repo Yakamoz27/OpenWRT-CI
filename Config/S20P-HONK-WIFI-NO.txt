@@ -8,3 +8,6 @@ CONFIG_TARGET_DEVICE_PACKAGES_mediatek_filogic_DEVICE_supergateway_s20p="-kmod-m
 #内核调整
 CONFIG_PACKAGE_kmod-cryptodev=y
 CONFIG_PACKAGE_kmod-tls=y
+# 排障/自愈工具（lan-heal 看门狗用 ethtool+phytool 读取 MT7531 PHY BMSR 并重查链路）
+CONFIG_PACKAGE_ethtool=y
+CONFIG_PACKAGE_phytool=y
