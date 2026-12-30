@@ -54,10 +54,16 @@ UPDATE_PACKAGE "footstrap" "VizzleTF/luci-theme-footstrap" "main"
 UPDATE_PACKAGE "kucat" "sirpdboy/luci-theme-kucat" "master"
 UPDATE_PACKAGE "kucat-config" "sirpdboy/luci-app-kucat-config" "master"
 UPDATE_PACKAGE "shadcn" "eamonxg/luci-theme-shadcn" "main"
-# MaoFan 主题/仪表盘（huladabang/luci-theme-maofan，仓库 packages/ 下 5 个包）
-# UPDATE_PACKAGE 的 pkg 模式会拷贝全部 *maofan* 目录；maofan-screen 仅面向 GL.iNet GL-VB7200BE 屏幕的机器，S20P 不需要，删掉。
-UPDATE_PACKAGE "maofan" "huladabang/luci-theme-maofan" "main" "pkg"
-rm -rf ./package/maofan-screen
+# MaoFan 主题/仪表盘（huladabang/luci-theme-maofan，仓库 packages/ 下多包）
+# 不用 UPDATE_PACKAGE：其克隆目录名与包名 luci-theme-maofan 重名，pkg 模式拷贝的同名包会被随后的 rm -rf 删掉。
+# maofan-screen 仅面向 GL.iNet GL-VB7200BE（带屏机型），S20P 不需要，不拷贝。
+MAOFAN_SRC=./package/_maofan_src
+rm -rf "$MAOFAN_SRC" ./package/luci-theme-maofan ./package/luci-app-maofan ./package/maofan-data ./package/maofan-stun
+git clone --depth=1 --single-branch --branch main https://github.com/huladabang/luci-theme-maofan.git "$MAOFAN_SRC"
+for PKG in luci-theme-maofan luci-app-maofan maofan-data maofan-stun; do
+	cp -rf "$MAOFAN_SRC/packages/$PKG" ./package/
+done
+rm -rf "$MAOFAN_SRC"
 
 UPDATE_PACKAGE "momo" "nikkinikki-org/OpenWrt-momo" "main"
 UPDATE_PACKAGE "nikki" "nikkinikki-org/OpenWrt-nikki" "main"
