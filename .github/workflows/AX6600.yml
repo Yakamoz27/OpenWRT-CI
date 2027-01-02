@@ -40,15 +40,15 @@ jobs:
       WRT_CONFIG: ${{matrix.CONFIG}}
       #默认主题（Settings.sh 会把上游默认主题替换为今日主题）
       WRT_THEME: maofan
-      #以下 4 项仅供发布说明展示；AX6600 在 Settings.sh 中跳过改写，实际为 immortalwrt 上游初始化默认值
+      #以下主机名/SSID 仅供发布说明展示；AX6600 保持 immortalwrt 上游初始化默认（主机名 OWRT，SSID 按主机名+频段自动生成）
       #默认主机名
       WRT_NAME: OWRT
-      #默认WIFI名称（上游按主机名+频段自动生成，如 OWRT-Jdcloud-5.2G）
+      #默认WIFI名称
       WRT_SSID: OWRT
       #默认WIFI密码
-      WRT_WORD: 12345678
+      WRT_WORD: aa257257
       #默认地址
-      WRT_IP: 192.168.1.1
+      WRT_IP: 192.168.2.1
       #默认密码，仅作提示，修改无用
       WRT_PW: 无
       #源码链接

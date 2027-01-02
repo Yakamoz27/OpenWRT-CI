@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (C) 2026 VIKINGYFY
 
-# AX6600 独立支线：只预装插件/主题并设默认主题，保持上游初始化默认（不带入 S20P 的 IP/主机名/WiFi/配置补丁）
+# AX6600 独立支线：只预装插件/主题并设默认主题；套用默认 IP 与 Wi-Fi 密码，主机名/SSID 保持上游初始化默认，不带入 S20P 的配置补丁
 if [[ "${WRT_CONFIG^^}" == *AX6600* ]]; then
 	IS_AX6600=1
 else
@@ -14,24 +14,28 @@ find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "/attendeds
 #修改默认主题
 find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "s/luci-theme-bootstrap/luci-theme-$WRT_THEME/g" {} +
 #修改immortalwrt.lan关联IP
-if [ "$IS_AX6600" != 1 ]; then
-	find ./feeds/luci/modules/luci-mod-system/ -type f -name "flash.js" -exec sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" {} +
-fi
+find ./feeds/luci/modules/luci-mod-system/ -type f -name "flash.js" -exec sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" {} +
 #添加编译日期标识
 find ./feeds/luci/modules/luci-mod-status/ -type f -name "10_system.js" -exec sed -i "s/(\(luciversion || ''\))/(\1) + (' \/ $WRT_MARK-$WRT_DATE')/g" {} +
 
-#修改默认WIFI账号密码 / 默认IP地址 / 默认主机名（AX6600 支线跳过，使用上游初始化默认值）
-if [ "$IS_AX6600" != 1 ]; then
-	WIFI_UC="./package/network/config/wifi-scripts/files/lib/wifi/mac80211.uc"
-	ROUTER_TOOL="./package/viking/luci-app-router-tool/root/etc/config/router-tool"
+#修改默认WIFI账号密码（AX6600 支线只改 Wi-Fi 密码，SSID 保持上游初始化默认）
+WIFI_UC="./package/network/config/wifi-scripts/files/lib/wifi/mac80211.uc"
+ROUTER_TOOL="./package/viking/luci-app-router-tool/root/etc/config/router-tool"
+if [ "$IS_AX6600" = 1 ]; then
+	for file in "$ROUTER_TOOL" "$WIFI_UC"; do
+		[ -f "$file" ] && sed -i "s/key '.*'/key '$WRT_WORD'/g" "$file"
+	done
+else
 	for file in "$ROUTER_TOOL" "$WIFI_UC"; do
 		[ -f "$file" ] && sed -i "s/ssid '.*'/ssid '$WRT_SSID'/g; s/key '.*'/key '$WRT_WORD'/g" "$file"
 	done
+fi
 
-	CFG_FILE="./package/base-files/files/bin/config_generate"
-	#修改默认IP地址
-	sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" $CFG_FILE
-	#修改默认主机名
+CFG_FILE="./package/base-files/files/bin/config_generate"
+#修改默认IP地址
+sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" $CFG_FILE
+#修改默认主机名（AX6600 支线保持上游初始化默认）
+if [ "$IS_AX6600" != 1 ]; then
 	sed -i "s/hostname='.*'/hostname='$WRT_NAME'/g" $CFG_FILE
 fi
 
