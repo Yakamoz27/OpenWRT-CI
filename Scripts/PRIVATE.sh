@@ -4,6 +4,8 @@
 
 # dnsmasq：UDP/TCP 53 全局劫持（dns_redirect）里给 OES(NAS) 放行，
 # 避免它的 DNS 请求被重定向到本机 dnsmasq -> AdGuardHome(127.0.0.1:5335)
+# （S20P 专属；AX6600 独立支线不带入任何 S20P 配置补丁）
+if [[ "${WRT_CONFIG^^}" != *AX6600* ]]; then
 DNSMASQ_INIT="./package/network/services/dnsmasq/files/dnsmasq.init"
 if [ -f "$DNSMASQ_INIT" ] && grep -q 'DNSMASQ HIJACK' "$DNSMASQ_INIT"; then
 	if ! grep -q 'saddr 192\.168\.2\.27 udp dport 53 return' "$DNSMASQ_INIT"; then
@@ -28,6 +30,7 @@ if [ -f "$DNSMASQ_INIT" ] && grep -q 'DNSMASQ HIJACK' "$DNSMASQ_INIT"; then
 		echo "PRIVATE: dnsmasq init patched (OES tcp/53 bypass)"
 	fi
 fi
+fi
 
 # CPU 频率：保持上游超频状态 2200MHz（2026-12-26 2.2GHz 满载压测 45 分钟通过，稳定）。
 # 不再改写 984-*.patch 里的 ARMPLL 频率。
@@ -47,7 +50,7 @@ fi
 #   - 删除旧 /etc/config/wireless（无 WiFi 硬件，避免 netifd 报 PHY_NOT_FOUND）
 #   - 兜底停用/禁用 wpad 并删除其 rc.d 启动链接（正常已在 Config 中 -wpad-openssl 去掉）
 #   - 清理旧 Vantage 主题与引用 phy0/1-ap0 的 WLAN LED 配置（固件已改用 MaoFan）
-if [[ "${WRT_CONFIG^^}" == *WIFI-NO* ]]; then
+if [[ "${WRT_CONFIG^^}" == *WIFI-NO* && "${WRT_CONFIG^^}" != *AX6600* ]]; then
 	mkdir -p ./package/base-files/files/etc/uci-defaults
 	cat > ./package/base-files/files/etc/uci-defaults/96-s20p-wifi-no-cleanup <<'EOF'
 #!/bin/sh

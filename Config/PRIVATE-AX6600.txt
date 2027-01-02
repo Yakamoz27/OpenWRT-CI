@@ -1,0 +1,28 @@
+# ===== 雅典娜 AX6600（JDCloud RE-CS-02）独立支线私有定制 =====
+# 只做包选择（预装项 + 与原固件一致的清除项），不携带任何运行配置；
+# 系统参数（IP/主机名/WiFi 等）保持 immortalwrt 上游初始化默认，默认主题由 workflow 的 WRT_THEME=maofan 设定。
+
+# 清除：与原 S20P 线一致的移除项（Samba4 / ksmbd、iOS 设备互联、与 Nikki 冲突或不需要的插件）
+CONFIG_PACKAGE_luci-app-samba4=n
+CONFIG_PACKAGE_kmod-fs-ksmbd=n
+CONFIG_PACKAGE_usbmuxd=n
+CONFIG_PACKAGE_libimobiledevice=n
+CONFIG_PACKAGE_homeproxy=n
+CONFIG_PACKAGE_luci-app-homeproxy=n
+CONFIG_PACKAGE_luci-app-gecoosac=n
+CONFIG_PACKAGE_luci-app-natmapt=n
+
+# 预装：Nikki（mihomo 透明代理）
+CONFIG_PACKAGE_luci-app-nikki=y
+CONFIG_PACKAGE_luci-i18n-nikki-zh-cn=y
+
+# 预装：AdGuard Home（仅默认初始化，不预置配置）
+CONFIG_PACKAGE_adguardhome=y
+CONFIG_PACKAGE_luci-app-adguardhome=y
+CONFIG_PACKAGE_luci-i18n-adguardhome-zh-cn=y
+
+# 预装：MaoFan 主题
+CONFIG_PACKAGE_luci-theme-maofan=y
+CONFIG_PACKAGE_luci-app-maofan=y
+CONFIG_PACKAGE_maofan-data=y
+CONFIG_PACKAGE_maofan-stun=y

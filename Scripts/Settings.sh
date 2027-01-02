@@ -2,37 +2,53 @@
 # SPDX-License-Identifier: MIT
 # Copyright (C) 2026 VIKINGYFY
 
+# AX6600 独立支线：只预装插件/主题并设默认主题，保持上游初始化默认（不带入 S20P 的 IP/主机名/WiFi/配置补丁）
+if [[ "${WRT_CONFIG^^}" == *AX6600* ]]; then
+	IS_AX6600=1
+else
+	IS_AX6600=0
+fi
+
 #移除luci-app-attendedsysupgrade
 find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "/attendedsysupgrade/d" {} +
 #修改默认主题
 find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "s/luci-theme-bootstrap/luci-theme-$WRT_THEME/g" {} +
 #修改immortalwrt.lan关联IP
-find ./feeds/luci/modules/luci-mod-system/ -type f -name "flash.js" -exec sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" {} +
+if [ "$IS_AX6600" != 1 ]; then
+	find ./feeds/luci/modules/luci-mod-system/ -type f -name "flash.js" -exec sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" {} +
+fi
 #添加编译日期标识
 find ./feeds/luci/modules/luci-mod-status/ -type f -name "10_system.js" -exec sed -i "s/(\(luciversion || ''\))/(\1) + (' \/ $WRT_MARK-$WRT_DATE')/g" {} +
 
-#修改默认WIFI账号密码
-WIFI_UC="./package/network/config/wifi-scripts/files/lib/wifi/mac80211.uc"
-ROUTER_TOOL="./package/viking/luci-app-router-tool/root/etc/config/router-tool"
-for file in "$ROUTER_TOOL" "$WIFI_UC"; do
-	[ -f "$file" ] && sed -i "s/ssid '.*'/ssid '$WRT_SSID'/g; s/key '.*'/key '$WRT_WORD'/g" "$file"
-done
+#修改默认WIFI账号密码 / 默认IP地址 / 默认主机名（AX6600 支线跳过，使用上游初始化默认值）
+if [ "$IS_AX6600" != 1 ]; then
+	WIFI_UC="./package/network/config/wifi-scripts/files/lib/wifi/mac80211.uc"
+	ROUTER_TOOL="./package/viking/luci-app-router-tool/root/etc/config/router-tool"
+	for file in "$ROUTER_TOOL" "$WIFI_UC"; do
+		[ -f "$file" ] && sed -i "s/ssid '.*'/ssid '$WRT_SSID'/g; s/key '.*'/key '$WRT_WORD'/g" "$file"
+	done
 
-CFG_FILE="./package/base-files/files/bin/config_generate"
-#修改默认IP地址
-sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" $CFG_FILE
-#修改默认主机名
-sed -i "s/hostname='.*'/hostname='$WRT_NAME'/g" $CFG_FILE
+	CFG_FILE="./package/base-files/files/bin/config_generate"
+	#修改默认IP地址
+	sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" $CFG_FILE
+	#修改默认主机名
+	sed -i "s/hostname='.*'/hostname='$WRT_NAME'/g" $CFG_FILE
+fi
 
 #配置文件修改
 echo "CONFIG_PACKAGE_luci=y" >> ./.config
 echo "CONFIG_LUCI_LANG_zh_Hans=y" >> ./.config
 echo "CONFIG_PACKAGE_luci-theme-$WRT_THEME=y" >> ./.config
-echo "CONFIG_PACKAGE_luci-app-$WRT_THEME=y" >> ./.config
-echo "CONFIG_PACKAGE_luci-app-$WRT_THEME-config=y" >> ./.config
+if [ "$IS_AX6600" != 1 ]; then
+	echo "CONFIG_PACKAGE_luci-app-$WRT_THEME=y" >> ./.config
+	echo "CONFIG_PACKAGE_luci-app-$WRT_THEME-config=y" >> ./.config
+fi
 
-#引入私有扩展配置（Honk 版本过滤掉 Nikki 相关包，并追加 PRIVATE-HONK.txt）
-if [ -f "$GITHUB_WORKSPACE/Config/PRIVATE.txt" ]; then
+#引入私有扩展配置（AX6600 只用独立包清单；Honk 版本过滤 Nikki 并追加 PRIVATE-HONK.txt）
+if [ "$IS_AX6600" = 1 ]; then
+	echo "AX6600 build: applying PRIVATE-AX6600.txt only..."
+	cat "$GITHUB_WORKSPACE/Config/PRIVATE-AX6600.txt" >> ./.config
+elif [ -f "$GITHUB_WORKSPACE/Config/PRIVATE.txt" ]; then
 	echo "Applying private configurations from PRIVATE.txt..."
 	if [[ "${WRT_CONFIG^^}" == *HONK* ]]; then
 		echo "Honk build: dropping Nikki packages from PRIVATE.txt..."
